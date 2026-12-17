@@ -27,11 +27,44 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # O ubuntu-latest já tem Android SDK pré-instalado.
+      # Basta localizar, exportar ANDROID_HOME/ANDROID_SDK_ROOT e aceitar licenças.
+      - name: Configurar Android SDK (pré-instalado no runner)
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            for candidate in /usr/local/lib/android/sdk /usr/lib/android-sdk "$HOME/Android/Sdk"; do
+              if [ -d "$candidate" ]; then SDK="$candidate"; break; fi
+            done
+          fi
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            echo "::error::Android SDK não encontrado no runner"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "SDK em: $SDK"
+          ls "$SDK"
 
-      - name: Aceitar licenças do Android SDK
-        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          SM=""
+          for c in \
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK/cmdline-tools/11.0/bin/sdkmanager" \
+            "$SDK/tools/bin/sdkmanager"; do
+            if [ -x "$c" ]; then SM="$c"; break; fi
+          done
+          if [ -z "$SM" ] && command -v sdkmanager >/dev/null 2>&1; then
+            SM="$(command -v sdkmanager)"
+          fi
+
+          if [ -n "$SM" ]; then
+            echo "sdkmanager: $SM"
+            yes | "$SM" --licenses > /dev/null 2>&1 || true
+            echo "Licenças aceitas"
+          else
+            echo "::warning::sdkmanager não encontrado — seguindo sem aceitar licenças"
+          fi
 
       - name: Instalar dependências
         run: npm install
