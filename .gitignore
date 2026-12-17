@@ -1,0 +1,27 @@
+@"
+# Dependências e build
+node_modules/
+dist/
+
+# Capacitor / Android nativo (o CI regenera a cada build)
+android/
+ios/
+*.apk
+*.aab
+*.keystore
+local.properties
+
+# Logs e caches
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.vite/
+.cache/
+
+# Editores / SO
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+"@ | Out-File -FilePath .gitignore -Encoding utf8
