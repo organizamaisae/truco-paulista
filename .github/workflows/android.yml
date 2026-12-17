@@ -22,35 +22,39 @@ jobs:
           node-version: '20'
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      # O ubuntu-latest já tem Android SDK pré-instalado.
-      # Basta localizar, exportar ANDROID_HOME/ANDROID_SDK_ROOT e aceitar licenças.
+      # O ubuntu-latest já traz o Android SDK em /usr/local/lib/android/sdk.
+      # NÃO usar android-actions/setup-android@v3: ele tenta instalar o pacote
+      # "tools", que foi removido do repositório do Google (Warning: Failed to
+      # find package 'tools'). Aqui apenas detectamos o SDK pré-instalado,
+      # aceitamos as licenças e garantimos as plataformas do Capacitor 6.
       - name: Configurar Android SDK (pré-instalado no runner)
         run: |
-          set -e
+          set -euo pipefail
+
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
-            for candidate in /usr/local/lib/android/sdk /usr/lib/android-sdk "$HOME/Android/Sdk"; do
-              if [ -d "$candidate" ]; then SDK="$candidate"; break; fi
+            for c in /usr/local/lib/android/sdk /usr/lib/android-sdk "$HOME/Android/Sdk"; do
+              if [ -d "$c" ]; then SDK="$c"; break; fi
             done
           fi
           if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
             echo "::error::Android SDK não encontrado no runner"
             exit 1
           fi
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK"      >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK"  >> "$GITHUB_ENV"
           echo "SDK em: $SDK"
-          ls "$SDK"
 
           SM=""
           for c in \
             "$SDK/cmdline-tools/latest/bin/sdkmanager" \
-            "$SDK/cmdline-tools/11.0/bin/sdkmanager" \
+            "$SDK/cmdline-tools/20.0/bin/sdkmanager" \
+            "$SDK/cmdline-tools/16.0/bin/sdkmanager" \
             "$SDK/tools/bin/sdkmanager"; do
             if [ -x "$c" ]; then SM="$c"; break; fi
           done
@@ -62,6 +66,9 @@ jobs:
             echo "sdkmanager: $SM"
             yes | "$SM" --licenses > /dev/null 2>&1 || true
             echo "Licenças aceitas"
+
+            # Plataformas exigidas pelo Capacitor 6 (compileSdk/targetSdk 34)
+            "$SM" "platforms;android-34" "build-tools;34.0.0" "platform-tools" 2>&1 | tail -20 || true
           else
             echo "::warning::sdkmanager não encontrado — seguindo sem aceitar licenças"
           fi
