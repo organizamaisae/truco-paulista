@@ -24,9 +24,6 @@ export function h(tag: string, props: HProps = {}, ...children: VNodeChild[]): V
   };
 }
 
-
-
-
 interface StoredEl extends Element {
   __vkey?: string;
   __vattrs?: Record<string, string>;
@@ -115,7 +112,9 @@ export function patchChildren(parent: Element, rawChildren: VNodeChild[]): void 
 
   for (const kid of kids) {
     if (typeof kid === 'string') {
-      const reuse = oldUnkeyed.find((n) => !used.has(n) && n.nodeType === Node.TEXT_NODE);
+      const reuse = oldUnkeyed.find(
+        (n) => !used.has(n) && n.nodeType === Node.TEXT_NODE,
+      );
       if (reuse) {
         if (reuse.textContent !== kid) reuse.textContent = kid;
         used.add(reuse);
@@ -139,7 +138,10 @@ export function patchChildren(parent: Element, rawChildren: VNodeChild[]): void 
     }
 
     const reuseEl = oldUnkeyed.find(
-      (n) => !used.has(n) && n.nodeType === 1 && (n as Element).tagName === kid.tag.toUpperCase(),
+      (n) =>
+        !used.has(n) &&
+        n.nodeType === 1 &&
+        (n as Element).tagName === kid.tag.toUpperCase(),
     );
     if (reuseEl) {
       patchElement(reuseEl as Element, kid);

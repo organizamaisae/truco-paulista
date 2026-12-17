@@ -2,13 +2,13 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.nowai.trucopaulista',
-  appName: 'Truco Paulista',
+  appName: 'Truco BR',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
   },
   android: {
-    backgroundColor: '#072b20',
+    backgroundColor: '#241006',
     allowMixedContent: false,
   },
 };

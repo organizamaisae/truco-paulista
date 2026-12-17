@@ -1,4 +1,4 @@
-name: Build Android APK
+﻿name: Build Android APK
 
 on:
   push:
@@ -27,12 +27,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # O ubuntu-latest já traz o Android SDK em /usr/local/lib/android/sdk.
-      # NÃO usar android-actions/setup-android@v3: ele tenta instalar o pacote
-      # "tools", que foi removido do repositório do Google (Warning: Failed to
-      # find package 'tools'). Aqui apenas detectamos o SDK pré-instalado,
-      # aceitamos as licenças e garantimos as plataformas do Capacitor 6.
-      - name: Configurar Android SDK (pré-instalado no runner)
+      - name: Configurar Android SDK (pre-instalado no runner)
         run: |
           set -euo pipefail
 
@@ -43,7 +38,7 @@ jobs:
             done
           fi
           if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
-            echo "::error::Android SDK não encontrado no runner"
+            echo "::error::Android SDK nao encontrado no runner"
             exit 1
           fi
           echo "ANDROID_HOME=$SDK"      >> "$GITHUB_ENV"
@@ -65,15 +60,13 @@ jobs:
           if [ -n "$SM" ]; then
             echo "sdkmanager: $SM"
             yes | "$SM" --licenses > /dev/null 2>&1 || true
-            echo "Licenças aceitas"
-
-            # Plataformas exigidas pelo Capacitor 6 (compileSdk/targetSdk 34)
+            echo "Licencas aceitas"
             "$SM" "platforms;android-34" "build-tools;34.0.0" "platform-tools" 2>&1 | tail -20 || true
           else
-            echo "::warning::sdkmanager não encontrado — seguindo sem aceitar licenças"
+            echo "::warning::sdkmanager nao encontrado - seguindo sem aceitar licencas"
           fi
 
-      - name: Instalar dependências
+      - name: Instalar dependencias
         run: npm install
 
       - name: Build web (Vite + TypeScript)
@@ -85,7 +78,7 @@ jobs:
       - name: Sincronizar Capacitor
         run: npx cap sync android
 
-      - name: Permissão gradlew
+      - name: Permissao gradlew
         run: chmod +x android/gradlew
 
       - name: Compilar APK

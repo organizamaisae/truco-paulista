@@ -62,6 +62,8 @@ export interface GameState {
   trickLeader: PlayerId;
   turn: PlayerId | null;
   betLevel: BetLevel;
+  /** Valor inicial da mão em salas "Valendo 3", "Valendo 6", etc. */
+  startBetLevel: BetLevel;
   pendingBet: PendingBet | null;
   phase: Phase;
   lastSummary: HandSummary | null;

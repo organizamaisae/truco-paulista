@@ -43,7 +43,8 @@ export type SoundName =
   | 'accept'
   | 'run'
   | 'win'
-  | 'lose';
+  | 'lose'
+  | 'coin';
 
 export function playSound(name: SoundName, enabled: boolean): void {
   if (!enabled) return;
@@ -78,6 +79,10 @@ export function playSound(name: SoundName, enabled: boolean): void {
       [440, 370, 294].forEach((f, i) => {
         window.setTimeout(() => tone(f, 0.22, 'sawtooth', 0.05), i * 140);
       });
+      break;
+    case 'coin':
+      tone(880, 0.09, 'triangle', 0.05);
+      window.setTimeout(() => tone(1320, 0.14, 'triangle', 0.05), 80);
       break;
   }
 }

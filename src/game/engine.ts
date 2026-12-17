@@ -15,7 +15,10 @@ import type {
 const OTHER: Record<PlayerId, PlayerId> = { human: 'ai', ai: 'human' };
 const HISTORY_LIMIT = 30;
 
-export function createGameState(initialScores?: Partial<Record<PlayerId, number>>): GameState {
+export function createGameState(
+  initialScores?: Partial<Record<PlayerId, number>>,
+  startBetLevel: BetLevel = 0,
+): GameState {
   return {
     handId: 0,
     handNumber: 0,
@@ -32,6 +35,7 @@ export function createGameState(initialScores?: Partial<Record<PlayerId, number>
     trickLeader: 'human',
     turn: null,
     betLevel: 0,
+    startBetLevel,
     pendingBet: null,
     phase: 'idle',
     lastSummary: null,
@@ -72,9 +76,13 @@ export function startHand(state: GameState): void {
   const hScore = state.scores.human;
   const aScore = state.scores.ai;
   state.manoDeOnze = hScore === 11 ? 'human' : aScore === 11 ? 'ai' : null;
-  if (state.manoDeOnze) {
+
+  if (state.manoDeOnze !== null) {
     state.betLevel = 0;
+  } else if (!replay) {
+    state.betLevel = state.startBetLevel;
   }
+  // Em caso de "melou" (replay), mantém o valor atual da mão.
 
   const deck = shuffle(createDeck());
   const vira = deck[0];
@@ -184,6 +192,15 @@ export function respondBet(state: GameState, responder: PlayerId, accept: boolea
   state.betLevel = previousLevel;
   state.pendingBet = null;
   finishHand(state, bet.by, 'correu', BET_VALUES[previousLevel], false);
+  return null;
+}
+
+/** Desistir da mão durante o jogo (botão CORRER). */
+export function concedeHand(state: GameState, player: PlayerId): string | null {
+  if (state.phase !== 'playing') return 'Não é possível correr agora.';
+  const winner: PlayerId = OTHER[player];
+  const points = BET_VALUES[state.betLevel];
+  finishHand(state, winner, 'correu', points, false);
   return null;
 }
 
